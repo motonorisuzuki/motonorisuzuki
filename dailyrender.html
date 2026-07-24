@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#dailyrender — Motonori Suzuki</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@100;200;300;400;500;600&family=Noto+Sans+JP:wght@100;300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ff:    'Futura','Futura PT','Century Gothic','Jost',sans-serif;
+  --fj:    'Noto Sans JP',sans-serif;
+  --bg:    #090909;
+  --bg2:   #0e0e0e;
+  --ink:   #e8e6e2;
+  --dim:   rgba(232,230,226,.38);
+  --faint: rgba(232,230,226,.14);
+  --rule:  rgba(232,230,226,.08);
+}
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background:var(--bg); color:var(--ink);
+  font-family:var(--ff); font-weight:300;
+  cursor:none; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* CURSOR */
+#cur {
+  position:fixed; width:5px; height:5px;
+  background:var(--ink); border-radius:50%;
+  pointer-events:none; z-index:10000;
+  transform:translate(-50%,-50%);
+  mix-blend-mode:difference;
+}
+#cur-r {
+  position:fixed; width:36px; height:36px;
+  border:1px solid rgba(232,230,226,.3); border-radius:50%;
+  pointer-events:none; z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:left .1s ease-out, top .1s ease-out, width .18s, height .18s, opacity .18s;
+}
+body.h #cur-r { width:52px; height:52px; opacity:.6; }
+
+/* NAV */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:500;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:2.4rem 3.5rem;
+}
+nav::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(to bottom, var(--bg) 0%, transparent 100%);
+  pointer-events:none;
+}
+.n-logo {
+  font-family:var(--ff); font-size:.75rem; font-weight:500;
+  letter-spacing:.42em; color:var(--ink); text-decoration:none;
+  position:relative; z-index:1; text-transform:uppercase;
+}
+.n-links { display:flex; gap:3rem; list-style:none; position:relative; z-index:1; }
+.n-links a {
+  font-size:.6rem; letter-spacing:.28em; text-transform:uppercase;
+  color:var(--dim); text-decoration:none; transition:color .25s;
+}
+.n-links a:hover { color:var(--ink); }
+.n-links a.active { color:var(--ink); }
+
+/* HEADER */
+#dr-head {
+  padding:11rem 3.5rem 5rem;
+  border-bottom:1px solid var(--rule);
+}
+.dr-eyebrow {
+  font-size:.58rem; letter-spacing:.35em; text-transform:uppercase;
+  color:var(--dim); margin-bottom:1.8rem;
+}
+.dr-title {
+  font-family:var(--ff);
+  font-size:clamp(3rem,7vw,6.5rem);
+  font-weight:600; line-height:.9; letter-spacing:.03em;
+  color:var(--ink); text-transform:uppercase;
+}
+.dr-title span {
+  -webkit-text-stroke:1px rgba(232,230,226,.18);
+  color:transparent;
+}
+.dr-desc {
+  margin-top:2rem;
+  font-family:var(--fj); font-size:.75rem; line-height:2.1;
+  color:var(--dim); letter-spacing:.06em; max-width:420px;
+  font-weight:100;
+}
+
+/* GRID */
+#dr-grid {
+  padding:5rem 3.5rem 8rem;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:2px;
+}
+.dr-item {
+  position:relative; overflow:hidden;
+  background:#111; cursor:none;
+  aspect-ratio:1/1;
+}
+.dr-item.wide { grid-column:span 2; aspect-ratio:2/1; }
+.dr-item img, .dr-item video {
+  width:100%; height:100%; object-fit:cover; display:block;
+  filter:brightness(.8) saturate(.9);
+  transition:filter .5s ease, transform .7s cubic-bezier(.25,.46,.45,.94);
+}
+.dr-item:hover img, .dr-item:hover video {
+  filter:brightness(1) saturate(1);
+  transform:scale(1.03);
+}
+.dr-date {
+  position:absolute; bottom:1rem; left:1.2rem; z-index:2;
+  font-size:.5rem; letter-spacing:.24em; color:rgba(232,230,226,.5);
+  text-transform:uppercase;
+  background:rgba(9,9,9,.55); padding:.3rem .7rem;
+  opacity:0; transition:opacity .3s;
+}
+.dr-item:hover .dr-date { opacity:1; }
+/* video badge */
+.dr-vbadge {
+  position:absolute; top:1rem; right:1.2rem; z-index:2;
+  width:26px; height:26px; border:1px solid rgba(232,230,226,.4);
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  opacity:.5;
+}
+.dr-vbadge svg { margin-left:2px; }
+
+/* LIGHTBOX */
+#lightbox {
+  position:fixed; inset:0; z-index:8000;
+  background:rgba(9,9,9,.96);
+  display:none; align-items:center; justify-content:center;
+  padding:4rem;
+}
+#lightbox.open { display:flex; }
+#lightbox img, #lightbox video {
+  max-width:100%; max-height:100%;
+  object-fit:contain;
+}
+#lb-close {
+  position:absolute; top:2.5rem; right:3rem;
+  font-family:var(--ff); font-size:.65rem; letter-spacing:.3em;
+  color:var(--dim); text-transform:uppercase;
+  cursor:none; transition:color .2s;
+}
+#lb-close:hover { color:var(--ink); }
+
+/* FOOTER */
+footer {
+  padding:2.5rem 3.5rem; background:var(--bg);
+  border-top:1px solid var(--rule);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.f-name { font-size:.58rem; letter-spacing:.28em; color:var(--faint); text-transform:uppercase; }
+.f-copy { font-size:.52rem; letter-spacing:.15em; color:rgba(232,230,226,.12); }
+
+/* FADE */
+.fi { opacity:0; transform:translateY(20px); transition:opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1); }
+.fi.v { opacity:1; transform:translateY(0); }
+
+@media(max-width:900px){
+  #dr-grid { grid-template-columns:repeat(2,1fr); }
+  .dr-item.wide { grid-column:span 2; }
+}
+@media(max-width:768px){
+  nav { padding:1.5rem; }
+  .n-links { gap:1.5rem; }
+  #dr-head { padding:8rem 1.5rem 3.5rem; }
+  #dr-grid { padding:3rem 1.5rem 5rem; grid-template-columns:1fr; }
+  .dr-item, .dr-item.wide { grid-column:auto; aspect-ratio:16/10; }
+  footer { flex-direction:column; gap:1rem; text-align:center; }
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<nav>
+  <a href="index.html" class="n-logo">Motonori Suzuki</a>
+  <ul class="n-links">
+    <li><a href="index.html#works">Works</a></li>
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
+    <li><a href="dailyrender.html" class="active">#dailyrender</a></li>
+  </ul>
+</nav>
+
+<section id="dr-head">
+  <div class="dr-eyebrow fi">Personal Works / Experiments</div>
+  <h1 class="dr-title fi">#DAILY<span>RENDER</span></h1>
+  <p class="dr-desc fi">Daily experiments and studies beyond client work.<br>Exploring tools, sketching visuals, capturing ideas.</p>
+</section>
+
+<!--
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+作品の追加方法：
+下の #dr-grid 内に以下のブロックをコピーして追加してください。
+
+【静止画の場合】
+<div class="dr-item fi" data-src="render_001.jpg" data-type="image">
+  <img src="render_001.jpg" alt="" loading="lazy"/>
+  <div class="dr-date">2026.07</div>
+</div>
+
+【動画の場合】
+<div class="dr-item fi" data-src="render_002.mp4" data-type="video">
+  <video src="render_002.mp4" muted loop autoplay playsinline></video>
+  <div class="dr-vbadge"><svg width="9" height="9" viewBox="0 0 13 13" fill="none"><path d="M2.5 1L11.5 6.5L2.5 12V1Z" fill="#e8e6e2"/></svg></div>
+  <div class="dr-date">2026.07</div>
+</div>
+
+【横長で目立たせたい場合】 class="dr-item wide fi" にする
+
+ファイルはこのHTMLと同じフォルダに置いてください。
+クリックで拡大表示されます。
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-->
+
+<section id="dr-grid">
+
+  <!-- サンプル（プレースホルダー）：実際の作品に差し替えてください -->
+  <div class="dr-item wide fi" data-src="" data-type="placeholder">
+    <div style="width:100%;height:100%;background:linear-gradient(135deg,#141414,#1e1e1e);display:flex;align-items:center;justify-content:center;">
+      <span style="font-size:.55rem;letter-spacing:.3em;color:rgba(232,230,226,.2);text-transform:uppercase;">Your render here</span>
+    </div>
+    <div class="dr-date">2026.07</div>
+  </div>
+
+  <div class="dr-item fi" data-src="" data-type="placeholder">
+    <div style="width:100%;height:100%;background:linear-gradient(135deg,#101418,#181e24);display:flex;align-items:center;justify-content:center;">
+      <span style="font-size:.55rem;letter-spacing:.3em;color:rgba(232,230,226,.2);text-transform:uppercase;">Your render here</span>
+    </div>
+    <div class="dr-date">2026.07</div>
+  </div>
+
+  <div class="dr-item fi" data-src="" data-type="placeholder">
+    <div style="width:100%;height:100%;background:linear-gradient(135deg,#161014,#201820);display:flex;align-items:center;justify-content:center;">
+      <span style="font-size:.55rem;letter-spacing:.3em;color:rgba(232,230,226,.2);text-transform:uppercase;">Your render here</span>
+    </div>
+    <div class="dr-date">2026.07</div>
+  </div>
+
+</section>
+
+<div id="lightbox">
+  <div id="lb-close">Close ✕</div>
+  <div id="lb-content"></div>
+</div>
+
+<footer>
+  <div class="f-name">Motonori Suzuki — #dailyrender</div>
+  <div class="f-copy">© 2026</div>
+</footer>
+
+<script>
+// cursor
+const cur=document.getElementById('cur'), curR=document.getElementById('cur-r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+});
+(function loop(){
+  rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+  curR.style.left=rx+'px'; curR.style.top=ry+'px';
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a,.dr-item,#lb-close').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('h'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('h'));
+});
+
+// fade in
+const obs=new IntersectionObserver(entries=>
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('v'); }),
+  {threshold:.08, rootMargin:'0px 0px -30px 0px'}
+);
+document.querySelectorAll('.fi').forEach(el=>obs.observe(el));
+window.addEventListener('load',()=>{
+  document.querySelectorAll('#dr-head .fi').forEach((el,i)=>setTimeout(()=>el.classList.add('v'),i*80+100));
+});
+
+// lightbox
+const lb=document.getElementById('lightbox');
+const lbContent=document.getElementById('lb-content');
+document.querySelectorAll('.dr-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    const src=item.dataset.src, type=item.dataset.type;
+    if(!src || type==='placeholder') return;
+    lbContent.innerHTML='';
+    if(type==='video'){
+      const v=document.createElement('video');
+      v.src=src; v.controls=true; v.autoplay=true; v.loop=true;
+      lbContent.appendChild(v);
+    }else{
+      const img=document.createElement('img');
+      img.src=src;
+      lbContent.appendChild(img);
+    }
+    lb.classList.add('open');
+  });
+});
+document.getElementById('lb-close').addEventListener('click',()=>{
+  lb.classList.remove('open'); lbContent.innerHTML='';
+});
+lb.addEventListener('click',e=>{
+  if(e.target===lb){ lb.classList.remove('open'); lbContent.innerHTML=''; }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ lb.classList.remove('open'); lbContent.innerHTML=''; }
+});
+</script>
+</body>
+</html>
